@@ -22,12 +22,12 @@ SKILL_DIR/
   references/engine_reference.md   engine rules, input fields, indicator fields
 ```
 
-Run commands as `python SKILL_DIR/scripts/research.py ...` from any directory (use the absolute path of SKILL_DIR). Outputs are written to `./research_runs/` in the current directory; change it with the global option `--runs-dir DIR` (placed before the subcommand) or the env var `RESEARCH_RUNS_DIR`. Nothing is written inside SKILL_DIR.
+When the package is installed, prefer the `market-scan-verify` console command. If the assistant has only the extracted skill folder, run `python SKILL_DIR/scripts/research.py ...` (use its absolute path). Outputs are written to `./research_runs/` in the current directory; change it with the global option `--runs-dir DIR` (placed before the subcommand) or the env var `RESEARCH_RUNS_DIR`. Nothing is written inside SKILL_DIR.
 
 ## Step 0: environment check (always first)
 
-1. `pip install -r SKILL_DIR/requirements.txt` if packages are missing.
-2. `python SKILL_DIR/scripts/research.py check` reports Python version, packages and whether Yahoo Finance and BSE are reachable.
+1. If installed from PyPI, run `market-scan-verify check`. Otherwise install requirements with `pip install -r SKILL_DIR/requirements.txt` and run `python SKILL_DIR/scripts/research.py check`.
+2. The check reports Python version, packages and whether Yahoo Finance and BSE are reachable.
 3. If Python or network access is unavailable, say so. Fall back to: news and sector analysis from web sources, and manual reconciliation using the rules in `references/engine_reference.md`. Do not invent prices or filing numbers.
 
 If the user names a company, skip to Step 4.
@@ -38,15 +38,15 @@ If the user names a company, skip to Step 4.
 - Table: theme | direction | sectors helped | sectors hurt | source + date.
 
 ## 2. Market context and sector filter
-`python SKILL_DIR/scripts/research.py scan --top 3` prints India VIX (+5d change), Nifty vs 200-DMA, sector strength (median 20d return minus Nifty) and the picks.
+`market-scan-verify scan --top 3` (installed) or `python SKILL_DIR/scripts/research.py scan --top 3` (skill folder only) prints India VIX (+5d change), Nifty vs 200-DMA, sector strength (median 20d return minus Nifty) and the picks.
 - Combine sector strength with the news table and keep the top 2-3 sectors. Re-run with `--sectors "Auto" "Bank"` to restrict the picks. Edit `data/universe.json` (copy it elsewhere and pass `--universe FILE` to keep the skill unchanged) to change the universe; symbols are NSE tickers without the `.NS` suffix.
 
 ## 3. Pick the most volatile liquid names
 The scan ranks by 20d annualised volatility, applies a 10 crore average-traded-value floor and at most 2 picks per sector, and lists `skipped` symbols (renamed/delisted/no data). Report `skipped`. Also exclude names under ASM/GSM, T2T or halts (check exchange lists manually).
 
 ## 4. Fetch the official annual report (per company)
-1. BSE scrip code: `python SKILL_DIR/scripts/research.py lookup "<name>"` (best effort; confirm on the BSE site).
-2. `python SKILL_DIR/scripts/research.py fetch --symbol SYM --code <scrip> [--year YYYY] [--consolidated]`
+1. BSE scrip code: `market-scan-verify lookup "<name>"` (installed) or `python SKILL_DIR/scripts/research.py lookup "<name>"` (best effort; confirm on the BSE site).
+2. `market-scan-verify fetch --symbol SYM --code <scrip> [--year YYYY] [--consolidated]` (installed) or use the script path.
    Creates `./research_runs/SYM/` with `annual_report.pdf`, `statements.txt` (balance sheet, P&L and cash flow pages), `technicals.json` and an empty `payload.json`.
 3. Check the printed page list. If statement pages are missing or extra, locate them manually in the PDF and note page numbers. NSE Corporate Filings is the fallback source.
 4. Note the unit (lakh/crore/million) and use one unit throughout. Default basis is standalone; check consolidated for holding-company style businesses.
@@ -81,7 +81,7 @@ Copy `payload.json` to `filled.json`, fill `inputs` and `reported` from `stateme
 Show the arithmetic for every plug and derived field in the report.
 
 ## 6. Verify
-`python SKILL_DIR/scripts/research.py verify ./research_runs/SYM/filled.json`
+`market-scan-verify verify ./research_runs/SYM/filled.json` (installed) or `python SKILL_DIR/scripts/research.py verify ./research_runs/SYM/filled.json` (skill folder only).
 - Internal checks (opening and closing balance) must PASS; if opening fails, fix the beg_ inputs first.
 - Revenue, PBT, tax and PAT should MATCH; a mismatch means a mapping error.
 - CFO/CFI/CFF/total-asset/equity mismatches are expected where the report has items the engine does not model. State each diff and its likely cause; never force a match.

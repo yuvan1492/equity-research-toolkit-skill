@@ -24,6 +24,8 @@ RUNS = os.path.abspath(os.environ.get("RESEARCH_RUNS_DIR") or os.path.join(os.ge
 
 
 def mod(name):
+    if __package__:
+        return importlib.import_module(f".{name}", package=__package__)
     return importlib.import_module(name)
 
 
@@ -37,7 +39,7 @@ def cmd_check(a):
     report = {"python": sys.version.split()[0], "skill_dir": SKILL_DIR, "runs_dir": RUNS, "packages": {}, "network": {}}
     for p in ("yfinance", "pandas", "requests", "pypdf"):
         try:
-            mod(p)
+            importlib.import_module(p)
             report["packages"][p] = "ok"
         except ImportError:
             report["packages"][p] = "MISSING (pip install -r requirements.txt)"
@@ -45,7 +47,8 @@ def cmd_check(a):
         import requests
         for name, url in (("yahoo", "https://query1.finance.yahoo.com"), ("bse", "https://api.bseindia.com")):
             try:
-                report["network"][name] = f"reachable ({requests.get(url, timeout=10, headers={'User-Agent': 'Mozilla/5.0'}).status_code})"
+                status = requests.get(url, timeout=10, headers={"User-Agent": "Mozilla/5.0"}).status_code
+                report["network"][name] = "host reachable (root path returns 404)" if status == 404 else f"HTTP {status}"
             except Exception as e:
                 report["network"][name] = f"UNREACHABLE ({type(e).__name__})"
     print(json.dumps(report, indent=2))

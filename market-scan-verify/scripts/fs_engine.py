@@ -270,6 +270,10 @@ def run_payload(payload: dict) -> dict:
     }
 
 
-if __name__ == "__main__":
+def main():
     raw = open(sys.argv[1], encoding="utf-8").read() if len(sys.argv) > 1 else sys.stdin.read()
     print(json.dumps(run_payload(json.loads(raw)), indent=2))
+
+
+if __name__ == "__main__":
+    main()

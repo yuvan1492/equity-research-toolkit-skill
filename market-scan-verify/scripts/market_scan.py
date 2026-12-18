@@ -6,7 +6,10 @@ import os
 
 import yfinance as yf
 
-import technicals
+if __package__:
+    from . import technicals
+else:
+    import technicals
 
 logging.getLogger("yfinance").setLevel(logging.CRITICAL)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

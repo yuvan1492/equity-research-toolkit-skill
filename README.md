@@ -7,9 +7,13 @@ A self-contained kit for researching NSE/BSE listed companies: scan market condi
 ```
 equity_research_toolkit/
   market-scan-verify/                 The importable skill (self-contained; this is what you install)
+    pyproject.toml                    Python package metadata and console entry points
+    README.md                          Package installation and usage
+    __init__.py                        Public Python API and version
     SKILL.md                          Skill instructions with front matter (name, description)
     requirements.txt                  Python dependencies
     scripts/
+      __init__.py                     Importable module package
       research.py                     CLI: check | scan | lookup | fetch | verify
       fs_engine.py                    Headless three-statement + tax engine (standard library only)
       market_scan.py                  Market context, sector strength, volatility ranking
@@ -43,10 +47,24 @@ Paths and outputs:
 - Outputs go to `./research_runs/` in the current directory. Override with `--runs-dir DIR` (placed before the subcommand) or the environment variable `RESEARCH_RUNS_DIR`.
 - To use your own universe without editing the skill, copy `data/universe.json` elsewhere and pass `--universe FILE`.
 
+## Install as a Python package
+
+The package is published on PyPI. Install it from any directory with:
+
+```bash
+python -m pip install market-scan-verify
+market-scan-verify check
+market-scan-verify scan --top 3
+```
+
+If your system's command is `python3`, use `python3 -m pip install market-scan-verify` instead. To update an existing installation, run `python -m pip install --upgrade market-scan-verify`.
+
+The installed commands are `market-scan-verify` (research workflow) and `market-scan-engine` (JSON statement engine). The engine API can also be imported as `from market_scan_verify import FinancialStatementEngine, run_payload`.
+
 ## Requirements
 
 - Python 3.10 or newer.
-- `pip install -r market-scan-verify/requirements.txt` (yfinance, pandas, requests, pypdf)
+- Installing `market-scan-verify` installs the required packages (yfinance, pandas, requests, pypdf).
 - Internet access (Yahoo Finance for prices, BSE for filings).
 - The GUI needs Tkinter (included with the standard Windows/macOS Python installers).
 
