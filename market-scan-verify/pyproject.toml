@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "market-scan-verify"
-version = "0.1.0"
+version = "0.1.1"
 description = "NSE/BSE market scan, volatility screening, financial statement verification, and equity research toolkit"
 readme = "README.md"
 license = "MIT"
@@ -27,6 +27,11 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Topic :: Office/Business :: Financial :: Investment",
 ]
+
+[project.urls]
+Homepage = "https://github.com/yuvan1492/equity-research-toolkit-skill"
+Repository = "https://github.com/yuvan1492/equity-research-toolkit-skill"
+Issues = "https://github.com/yuvan1492/equity-research-toolkit-skill/issues"
 
 [project.scripts]
 market-scan-verify = "market_scan_verify.scripts.research:main"
