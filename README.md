@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.jpeg" alt="Equity Research Toolkit logo" width="300"></p>
+
 # Equity Research Toolkit
 
 A self-contained kit for researching NSE/BSE listed companies: scan market conditions, shortlist volatile liquid stocks, pull each company's official annual report, reconcile its numbers with a three-statement engine, and write fundamental and technical analysis. It is an aid for study and research, not investment advice.
